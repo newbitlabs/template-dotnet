@@ -1,5 +1,5 @@
 {
-  "upstream": "https://github.com/HereticSoftware/template-dotnet.git",
+  "upstream": "https://github.com/newbitlabs/template-dotnet.git",
   "ref": "main",
   "base": "",
   "sync": [

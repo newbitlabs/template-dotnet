@@ -20,10 +20,10 @@
 
   <!-- Repository -->
   <PropertyGroup>
-    <Authors>Heretic Software</Authors>
+    <Authors>New Bit Labs</Authors>
     <Year></Year>
     <Copyright>Copyright (c) $(Year) $(Authors)</Copyright>
-    <OrganizationUrl>https://www.github.com/HereticSoftware</OrganizationUrl>
+    <OrganizationUrl>https://www.github.com/newbitlabs</OrganizationUrl>
     <RepositoryName></RepositoryName>
     <RepositoryUrl>$(OrganizationUrl)/$(RepositoryName)</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
