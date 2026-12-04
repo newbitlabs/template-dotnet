@@ -59,4 +59,6 @@ var publish = AddNugetPush()
 
 var renovate = AddRenovateTask();
 
+var nextVersion = AddNextVersionTask();
+
 RunTarget(target);
