@@ -3,50 +3,40 @@
 #:property TargetFramework=net11.0
 #:property IncludeAdditionalFiles=cake/**/*.cs
 
-var target = Argument<string>("target");
-
 var configuration = "Release";
 var version = ThisAssembly.Info.InformationalVersion;
+var rootProject = "cake.proj";
+var srcProject = "src/dirs.proj";
+var testProject = "test/dirs.proj";
+
 Information("Version: v{0}, Configuration: {1}", version, configuration);
 
-DirectoryPath[] srcProjects = [
-    "src/",
-];
-DirectoryPath[] testProjects = [
-    "test/",
-];
-DirectoryPath[] projects = [
-    .. srcProjects,
-    .. testProjects
-];
+var target = Argument<string>("target");
+
+var renovate = AddRenovateTask();
+var nextVersion = AddNextVersionTask();
 
 var restore = Task("Restore")
-    .DoesForEach(projects, dir =>
-    {
-        Information("\nRestore {0}", dir.GetDirectoryName());
-        DotNetRestore(dir.FullPath);
-    });
+    .Does(() => DotNetRestore(rootProject));
 
 var build = Task("Build")
-    .DoesForEach(projects, dir =>
-    {
-        Information("\nBuild {0}", dir.GetDirectoryName());
-        DotNetBuild(dir.FullPath, new() { Configuration = configuration });
-    });
+    .IsDependentOn(restore)
+    .Does(() => DotNetBuild(rootProject, new() { Configuration = configuration, NoRestore = true }));
 
 var pack = Task("Pack")
     .IsDependentOn(build)
     .Does(() => CleanDirectory("packages"))
-    .DoesForEach(srcProjects, file =>
-        DotNetPack(file.FullPath, new() { NoRestore = true, NoBuild = true })
-    );
+    .Does(() => DotNetPack(srcProject, new() { NoRestore = true, NoBuild = true }));
 
+// MSBuild Test target (Microsoft.Testing.Platform): builds, then runs every test project per target framework.
 var test = Task("Test")
-    .DoesForEach(testProjects, dir =>
+    .IsDependentOn(build)
+    .Does(() => DotNetBuild(testProject, new()
     {
-        Information("\nTest {0}", dir.GetDirectoryName());
-        DotNetTest(dir.FullPath, new() { PathType = DotNetTestPathType.Project, Configuration = configuration });
-    });
+        Configuration = configuration,
+        NoRestore = true,
+        MSBuildSettings = new DotNetMSBuildSettings().WithTarget("Test"),
+    }));
 
 var pullRequest = Task("Pull-Request")
     .IsDependentOn(build)
@@ -56,7 +46,5 @@ var publish = AddNugetPush()
     .IsDependentOn(build)
     .IsDependentOn(test)
     .IsDependentOn(pack);
-
-var renovate = AddRenovateTask();
 
 RunTarget(target);
