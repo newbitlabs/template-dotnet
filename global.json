@@ -5,6 +5,7 @@
     "allowPrerelease": false
   },
   "msbuild-sdks": {
+    "Microsoft.Build.Traversal": "",
     "Cake.Sdk": ""
   },
   "test": {

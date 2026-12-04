@@ -15,7 +15,9 @@
     "Directory.Packages.props",
     "*/Directory.Build.props",
     "*/Directory.Packages.props",
+    "*/*.proj",
     "cake.cs",
+    "cake.proj",
     "cake/**",
     "global.json",
     "renovate.json"

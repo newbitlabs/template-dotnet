@@ -11,7 +11,7 @@
     <Configuration>Release</Configuration>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(UsingMicrosoftTraversalSdk)' != 'true'">
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
