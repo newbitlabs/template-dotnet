@@ -1,25 +1,5 @@
 {
   "upstream": "https://github.com/newbitlabs/template-dotnet.git",
   "ref": "main",
-  "base": "",
-  "sync": [
-    ".agents/mcp.json",
-    ".agents/plugins.json",
-    ".agents/skills/**",
-    ".editorconfig",
-    ".gitattributes",
-    ".gitignore",
-    ".github/workflows/**",
-    "AGENTS.md",
-    "Directory.Build.props",
-    "Directory.Packages.props",
-    "*/Directory.Build.props",
-    "*/Directory.Packages.props",
-    "*/*.proj",
-    "cake.cs",
-    "cake.proj",
-    "cake/**",
-    "global.json",
-    "renovate.json"
-  ]
+  "base": ""
 }

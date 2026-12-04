@@ -5,13 +5,15 @@ description: Apply the template this repo derives from. First run (empty `base`)
 
 # Template apply
 
-Three-way compare per managed file: base (template at the recorded commit), ours (working tree), theirs (template at latest). Reads `.agents/template.json`: `upstream`, `ref`, `base`, `sync` (globs).
+Three-way compare per managed file: base (template at the recorded commit), ours (working tree), theirs (template at latest). Reads `.agents/template.json`: `upstream`, `ref`, `base`.
+
+Managed files: every file in the template's tree at base or theirs, except `.agents/template.json`. Files that exist only in this repo are never managed. A managed file deleted locally is an opt-out and stays deleted.
 
 Mode: `base` empty is **init** (first run on a new repo); otherwise **update**. Steps marked *init* run only in init mode.
 
 ## Rules
 
-- Touch only paths matching `sync`, plus in init mode the files named in steps 2 and 9. Never touch `.agents/template.json` except to set `base`.
+- Touch only managed files, plus in init mode the files named in steps 2 and 9. Never touch `.agents/template.json` except to set `base` and to remove a legacy `sync` key.
 - Ask before writing. Never guess names, descriptions, licenses or the year.
 - Never take versions from memory. Query a live source (step 8) and show the user what was found.
 - Never overwrite a locally modified file without the user's decision.
@@ -21,7 +23,7 @@ Mode: `base` empty is **init** (first run on a new repo); otherwise **update**. 
 
 ## Steps
 
-1. **Preconditions.** Inside a git repo. `.agents/template.json` exists. `git status --porcelain` shows no changes in `sync` paths; if it does, ask the user to commit or stash. Determine the mode.
+1. **Preconditions.** Inside a git repo. `.agents/template.json` exists. Determine the mode.
 2. *init* **Ask the user** (offer defaults in brackets), then fill `Directory.Build.props`: `RepositoryName`, `RepositoryDescription`, `RepositoryTags`, `Year`, plus `Authors`, `OrganizationUrl`, `RepositoryLicense` if changed. Edit values only; keep structure and comments.
    - Repository name [current folder name]
    - Description, tags (semicolon separated)
@@ -33,14 +35,16 @@ Mode: `base` empty is **init** (first run on a new repo); otherwise **update**. 
    git clone --filter=blob:none --no-checkout <upstream> <tmp>
    git -C <tmp> rev-parse origin/<ref>        # THEIRS sha
    ```
+   - `git status --porcelain` must show no changes to files in `git -C <tmp> ls-tree -r --name-only <THEIRS>`; if it does, ask the user to commit or stash.
    - *update*: if THEIRS equals `base`, report "already up to date" and go to step 8. If `base` is not found in the clone, stop and ask the user for a valid base.
    - *init*: base defaults to THEIRS. Ask whether the repo was created from an older template state; if so, use that tag or commit as base. If base equals THEIRS, go to step 8.
-4. **List candidate files**: union of `git -C <tmp> ls-tree -r --name-only <base>`, the same for THEIRS, and local files, filtered by the `sync` globs (`*` does not cross `/`; `**` does).
+4. **List managed files**: union of `git -C <tmp> ls-tree -r --name-only <base>` and the same for THEIRS, without `.agents/template.json`.
 5. **Classify each file** by blob id. Ours id: `git hash-object --path=<file> -- <file>` (applies line-ending normalization, so CRLF working copies compare correctly). Base and theirs ids: `git -C <tmp> rev-parse --verify -q <sha>:<file>`; empty output (exit 1) means the file does not exist there. Without `--verify -q` git echoes the argument on a miss.
 
    | ours vs base | theirs vs base | Action |
    |---|---|---|
    | same as theirs | | nothing |
+   | deleted locally (in base, missing here) | any | keep deleted (opt-out); report it if theirs changed |
    | unmodified | changed, added or deleted | apply theirs (write, create or delete) |
    | modified | unchanged | keep ours |
    | modified | changed | **merge** (step 6) |
@@ -61,7 +65,7 @@ Mode: `base` empty is **init** (first run on a new repo); otherwise **update**. 
    - Missing `Icon.png`: tell the user to supply one, or offer to remove the `PackageIcon` and `Icon.png` entries. Do not fabricate it.
    - Offer a `LICENSE` file matching the license and year. Skip if declined.
 10. **Workflows.** If this run created or changed `.github/workflows/*` (always in init mode), list what they need from the user and do not set it: secrets (for example `NUGET_USER`), and any `uses:` pointing at another organization's repo or action.
-11. **Set `base`** to THEIRS only if every file ended resolved (applied, merged, or the user chose to keep ours). If any file was deferred, leave `base` unchanged; re-running is safe because already-applied files compare as equal.
+11. **Set `base`** to THEIRS only if every file ended resolved (applied, merged, or the user chose to keep ours). If any file was deferred, leave `base` unchanged; re-running is safe because already-applied files compare as equal. Remove a legacy `sync` key from `.agents/template.json` if present.
 12. **Verify.** Run `dotnet restore` (or the repo's Cake `Restore` target) and report the result. Do not hide failures.
-13. **Clean up** the temp dir. Report: values chosen (init), versions written, and files in four lists: applied, merged cleanly, kept (ours), unresolved. If this run changed `.agents/skills/template-apply`, say so. Suggest `git add` and a commit; do not run them without being asked.
+13. **Clean up** the temp dir. Report: values chosen (init), versions written, and files in five lists: applied, merged cleanly, kept (ours), kept deleted (opt-out), unresolved. If this run changed `.agents/skills/template-apply`, say so. Suggest `git add` and a commit; do not run them without being asked.
 14. **Agent tools.** In init mode, or if this run changed `.agents/plugins.json` or `.agents/mcp.json`, offer to run `.agents/skills/tools-sync/SKILL.md`. Skip if declined.
