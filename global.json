@@ -5,8 +5,9 @@
     "allowPrerelease": false
   },
   "msbuild-sdks": {
+    "Cake.Sdk": "",
     "Microsoft.Build.Traversal": "",
-    "Cake.Sdk": ""
+    "NewBitLabs.Sdk": ""
   },
   "test": {
     "runner": "Microsoft.Testing.Platform"

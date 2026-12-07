@@ -1,58 +1,12 @@
-<Project>
-  <!-- Common -->
-  <PropertyGroup>
-    <LangVersion>latest</LangVersion>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>true</ImplicitUsings>
-    <Configuration Condition="$(Configuration) == ''">Debug</Configuration>
-    <NoWarn>$(NoWarn);CS8509;IDE0039;IDE0130;IDE0290;IDE0060;RZ10012;IDE0052;BL0007;NU5128</NoWarn>
-    <WarningsAsErrors>$(WarningsAsErrors);RZ2012</WarningsAsErrors>
-    <MinVerTagPrefix>v</MinVerTagPrefix>
-    <MinVerDefaultPreReleaseIdentifiers>dev</MinVerDefaultPreReleaseIdentifiers>
-  </PropertyGroup>
-
-  <!-- Artifacts -->
-  <PropertyGroup>
-    <ArtifactsProjectPath>$([MSBuild]::MakeRelative($(MSBuildThisFileDirectory), $([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)'))))</ArtifactsProjectPath>
-    <ArtifactsPath>$([System.IO.Path]::Combine($(MSBuildThisFileDirectory), "artifacts", $(ArtifactsProjectPath)))</ArtifactsPath>
-    <UseArtifactsOutput>true</UseArtifactsOutput>
-  </PropertyGroup>
-
-  <!-- Repository -->
+<Project Sdk="NewBitLabs.Sdk">
   <PropertyGroup>
     <Authors>New Bit Labs</Authors>
-    <Year></Year>
-    <Copyright>Copyright (c) $(Year) $(Authors)</Copyright>
-    <OrganizationUrl>https://www.github.com/newbitlabs</OrganizationUrl>
+    <OrganizationUrl>https://github.com/newbitlabs</OrganizationUrl>
     <RepositoryName></RepositoryName>
-    <RepositoryUrl>$(OrganizationUrl)/$(RepositoryName)</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <RepositoryLicense>MIT</RepositoryLicense>
     <RepositoryDescription></RepositoryDescription>
     <RepositoryTags></RepositoryTags>
+    <Year></Year>
   </PropertyGroup>
-
-  <!-- Package -->
-  <PropertyGroup>
-    <IsPackable>false</IsPackable>
-    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
-    <PackageLicenseExpression>$(RepositoryLicense)</PackageLicenseExpression>
-    <PackageDescription>$(RepositoryDescription)</PackageDescription>
-    <PackageTags>$(RepositoryTags)</PackageTags>
-    <PackageReleaseNotes>$(RepositoryUrl)/releases</PackageReleaseNotes>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageIcon>Icon.png</PackageIcon>
-
-    <DebugType>portable</DebugType>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <PackageOutputPath>$([System.IO.Path]::Combine($(MSBuildThisFileDirectory), "packages"))</PackageOutputPath>
-  </PropertyGroup>
-
-  <!-- Package -->
-  <ItemGroup Condition="'$(OutputType)' == 'Library' and $(IsPackable)">
-    <None Include="$(MSBuildThisFileDirectory)\README.md" Pack="True" PackagePath="\" Visible="False" />
-    <None Include="$(MSBuildThisFileDirectory)\Icon.png" Pack="True" PackagePath="\" Visible="False" />
-  </ItemGroup>
 </Project>

@@ -1,13 +1,5 @@
 <Project>
-  <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-  </PropertyGroup>
-
-  <!-- Versioning & SourceLink -->
-  <ItemGroup Condition="'$(UsingMicrosoftTraversalSdk)' != 'true'">
-    <GlobalPackageReference Include="DotNet.ReproducibleBuilds" Version="" />
-    <GlobalPackageReference Include="Microsoft.SourceLink.GitHub" Version="" />
-    <GlobalPackageReference Include="MinVer" Version="" />
-    <GlobalPackageReference Include="ThisAssembly.AssemblyInfo" Version="" />
+  <ItemGroup>
+    <PackageVersion Include="NewBitLabs.Cake" Version="" />
   </ItemGroup>
 </Project>
