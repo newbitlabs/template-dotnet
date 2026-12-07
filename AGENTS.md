@@ -2,9 +2,9 @@
 
 ## Template
 
-Derived from a template, configured in `.agents/template.json`. Read the skill file and follow it:
+Derived from the template https://github.com/newbitlabs/template-dotnet. Read the skill file and follow it:
 
-- Set up a new repo from the template, or pull later template changes without overwriting local decisions: `.agents/skills/template-apply/SKILL.md`.
+- Set up a new repo from the template, or compare it with the latest template and pull what the user picks: `.agents/skills/template-apply/SKILL.md`.
 - Install or update the tools below for your agent: `.agents/skills/tools-sync/SKILL.md`.
 
 ## Tools
