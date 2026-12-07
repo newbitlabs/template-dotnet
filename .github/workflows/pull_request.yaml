@@ -1,0 +1,30 @@
+name: Pull Request
+permissions:
+  contents: read
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - ready_for_review
+      - review_requested
+jobs:
+  pull_request:
+    name: Pull Request
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: newbitlabs/actions/setup-dotnet@
+
+      - name: Cake File
+        uses: newbitlabs/actions/cake-file@
+        with:
+          target: pull-request

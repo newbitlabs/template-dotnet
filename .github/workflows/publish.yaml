@@ -1,0 +1,48 @@
+name: Publish
+on:
+  push:
+    tags:
+      - v[0-9]+.[0-9]+.[0-9]+
+  # Pre-release from any branch, e.g. to try a change in another repo before release
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Pre-release identifiers, e.g. preview; the run number and commit height follow, e.g. 1.2.4-preview.17.5
+        type: string
+        default: dev
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@
+        with:
+          fetch-depth: 0
+
+      # Tag runs only; a workflow_dispatch run passes
+      - name: Enforce Tag on Main
+        uses: newbitlabs/actions/enforce-tag-on-branch@
+
+      - name: NuGet Login
+        id: login
+        uses: NuGet/login@
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Setup .NET
+        uses: newbitlabs/actions/setup-dotnet@
+
+      # Check-Version (cake.cs) fails a tag run unless the packages have the tag's version, and a dispatch run unless they are pre-releases.
+      # PreRelease (ApplyPreReleaseArgument in cake.cs): the chosen identifiers (dev on tag runs, where MinVer ignores them) and the run number,
+      # for unique dispatch versions across branches, e.g. 1.2.4-dev.17.5.
+      - name: Cake File
+        uses: newbitlabs/actions/cake-file@
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          NUGET_SOURCE: https://api.nuget.org/v3/index.json
+          PreRelease: ${{ inputs.prerelease || 'dev' }}.${{ github.run_number }}
+        with:
+          target: nuget-push

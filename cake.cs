@@ -9,6 +9,7 @@ var testProject = "test/dirs.proj";
 var buildSettings = new DotNetMSBuildSettings().SetConfiguration("Release");
 
 var target = Argument<string>("target");
+ApplyPreReleaseArgument(buildSettings);
 
 Information("Version: v{0}", GetInformationalVersion());
 
