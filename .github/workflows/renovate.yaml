@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   renovate:
+    if: github.repository_owner == 'newbitlabs'
     runs-on: ubuntu-latest
     permissions:
       contents: write
