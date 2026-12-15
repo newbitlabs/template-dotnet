@@ -15,6 +15,10 @@
   "prHourlyLimit": 10,
   "packageRules": [
     {
+      "matchFileNames": [".github/workflows/**"],
+      "enabled": false
+    },
+    {
       "matchFileNames": ["global.json"],
       "addLabels": ["dotnet-sdk"]
     },
