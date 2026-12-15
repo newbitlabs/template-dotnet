@@ -40,7 +40,6 @@ var pack = Task("Pack")
         NoBuild = true,
     }));
 
-// MSBuild Test target (Microsoft.Testing.Platform): builds, then runs every test project per target framework.
 var test = Task("Test")
     .IsDependentOn(build)
     .Does(() => DotNetBuild(testProject, new()
