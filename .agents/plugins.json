@@ -35,6 +35,13 @@
       "repo": "https://github.com/usepennington/skills.git",
       "ref": "main",
       "paths": ["pennington"]
+    },
+    {
+      "name": "tunit",
+      "type": "skills",
+      "repo": "https://github.com/thomhurst/TUnit.git",
+      "ref": "main",
+      "paths": ["skills/tunit"]
     }
   ]
 }

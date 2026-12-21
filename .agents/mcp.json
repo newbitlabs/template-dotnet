@@ -7,6 +7,11 @@
       "update": "dotnet tool update roslynk -g",
       "requires": ".NET 10 SDK on PATH",
       "docs": "https://github.com/mrpmorris/Roslynk"
+    },
+    "passenger": {
+      "command": "passenger",
+      "args": ["--mcp-attach"],
+      "requires": "Passenger IDE installed; if `passenger` does not resolve, add its install folder to PATH (Windows: %LOCALAPPDATA%\\PassengerIDE\\current)"
     }
   }
 }
